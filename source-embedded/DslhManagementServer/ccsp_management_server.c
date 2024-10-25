@@ -2857,19 +2857,6 @@ int CcspManagementServer_FreeParameterSetting()
     return 0;
 }
 
-char * CcspManagementServer_RemoveWhiteString
-    (
-    const char * src
-    )
-{
-    char *p = (char*)src;
-    while(*p != 0){
-        if(*p == ' ') p++;
-        else break;
-    }
-    return p;
-}
-
 char * CcspManagementServer_MergeString
     (
     const char * src1,

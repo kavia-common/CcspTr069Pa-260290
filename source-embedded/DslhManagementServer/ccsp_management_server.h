@@ -331,11 +331,6 @@ int CcspManagementServer_GetPAObjectID
     int objectID
 );
 
-char * CcspManagementServer_RemoveWhiteString
-(
-    const char * src
-);
-
 /* Malloc memory that will be freed by other modules.
   */
 char * CcspManagementServer_MergeString
