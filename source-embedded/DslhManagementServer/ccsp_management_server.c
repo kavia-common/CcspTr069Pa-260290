@@ -91,6 +91,7 @@
 
 #define TEMP_SIZE 23
 #define MAX_SIZE_TMPPWD_VALUE 512
+
 extern PCCSP_CWMP_CPE_CONTROLLER_OBJECT g_pCcspCwmpCpeController;
 
 char *CcspManagementServer_ComponentName = NULL;
@@ -1240,7 +1241,6 @@ int SendValueChangeSignal(
     int parameterID,
     const char * oldValue)
 {
-    PCCSP_CWMP_PROCESSOR_OBJECT user_data = g_pCcspCwmpCpeController->hCcspCwmpProcessor;
     parameterSigStruct_t val;
     val.parameterName = CcspManagementServer_MergeString(objectInfo[objectID].name, objectInfo[objectID].parameters[parameterID].name);
     val.newValue = AnscCloneString(objectInfo[objectID].parameters[parameterID].value);
@@ -1249,20 +1249,13 @@ int SendValueChangeSignal(
     val.subsystem_prefix = AnscCloneString(CcspManagementServer_SubsystemPrefix);
     /* CID 281892 Uninitialized scalar variable  */
     val.writeID = 0;
-    /*
-    int res = CcspBaseIf_SendparameterValueChangeSignal (
-        bus_handle,
-        &val,
-        1);
+
+    /* rtConnection_SendRequest TIMEOUT error was seen with CcspBaseIf_SendparameterValueChangeSignal.
+     * RBUS core doesn't yet support asynchronous requests (similar to DBUS' dbus_connection_send()).
+     * So calling the ValueChange callback from here itself, instead going via message bus.
+     */
+    CcspCwmppoParamValueChangedCB(&val, 1, g_pCcspCwmpCpeController->hCcspCwmpProcessor);
     CcspTraceDebug(("send value change signal %s %s \n", val.parameterName, val.newValue));
-    */
-    CcspCwmppoParamValueChangedCB
-    (
-        &val,
-        1,
-        (void*)user_data
-    );
-    CcspTraceDebug(("Inform value changed: param[%s] new[%s]\n", val.parameterName, val.newValue));
     if(val.parameterName) AnscFreeMemory((void*)val.parameterName);
     if(val.oldValue) AnscFreeMemory((void*)val.oldValue);
     if(val.newValue) AnscFreeMemory((void*)val.newValue);
@@ -2776,23 +2769,11 @@ int CcspManagementServer_CommitParameterValues(unsigned int writeID)
     }
 
     if(valueChangeSize > 0){
-/*
-        res = CcspBaseIf_SendparameterValueChangeSignal (
-            bus_handle,
-            val,
-            valueChangeSize);
-        if(res != CCSP_SUCCESS){
-            CcspTraceWarning2("ms", ( "CcspManagementServer_CommitParameterValues send value change signal failure %d.\n", res)); 
-        }
-*/
-        PCCSP_CWMP_PROCESSOR_OBJECT user_data = g_pCcspCwmpCpeController->hCcspCwmpProcessor;
-        CcspCwmppoParamValueChangedCB
-        (
-            val,
-            valueChangeSize,
-            (void*)user_data
-        );
-        CcspTraceInfo(("Value Changed, calling CcspCwmppoParamValueChangedCB, size[%d]\n", valueChangeSize));
+        CcspTr069PaTraceDebug(("Invoking value change CB\n"));
+        /* RBUS core doesn't yet support asynchronous requests (similar to DBUS' dbus_connection_send()).
+         * So calling the ValueChange callback from here itself, instead going via message bus.
+         */
+        CcspCwmppoParamValueChangedCB(val, valueChangeSize, g_pCcspCwmpCpeController->hCcspCwmpProcessor);
     }
 
 EXIT1:
