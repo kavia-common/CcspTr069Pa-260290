@@ -66,6 +66,11 @@
 
 **********************************************************************/
 
+#include <sys/types.h>
+#include <ifaddrs.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
 #include "ansc_platform.h"
 #include "ccsp_memory.h"
 #include "ccsp_custom.h"
@@ -93,6 +98,9 @@
 #define MAX_SIZE_TMPPWD_VALUE 512
 
 extern PCCSP_CWMP_CPE_CONTROLLER_OBJECT g_pCcspCwmpCpeController;
+extern char* g_Tr069PaOutboundIfName;
+extern bool g_is_bridge_mode_enabled;
+
 
 char *CcspManagementServer_ComponentName = NULL;
 char *CcspManagementServer_SubsystemPrefix = NULL;
@@ -1055,6 +1063,40 @@ ANSC_STATUS CcspManagementServer_GenerateConnectionRequestURL(
     int res;
     if(!fromValueChangeSignal){
 #ifndef NO_PAM_COMP
+        if (g_is_bridge_mode_enabled) {
+            bool OutboundIfName_ip_found = false;
+
+            struct ifaddrs *if_addrs = NULL;
+            getifaddrs(&if_addrs);
+            CcspTraceDebug(("%s: searching for '%s' interface\n", __func__, g_Tr069PaOutboundIfName));
+            for (struct ifaddrs *ifa = if_addrs; ifa != NULL; ifa = ifa->ifa_next) {
+                const struct sockaddr_in *addr = (struct sockaddr_in *)ifa->ifa_addr;
+                const char *name = ifa->ifa_name;
+
+                if (addr && addr->sin_family == AF_INET) { // IPv4
+                    if (!strcmp(name, g_Tr069PaOutboundIfName)) { // get OutboundIfName
+                        CcspTraceDebug(("%s: found '%s' interface\n", __func__, name));
+                        if (inet_ntop(AF_INET, &addr->sin_addr, ipAddr, sizeof(ipAddr)) != NULL) {
+                            CcspTraceDebug(("%s: '%s' addres is '%s'\n", __func__, g_Tr069PaOutboundIfName, ipAddr));
+                            OutboundIfName_ip_found = true;
+                        } else {
+                            CcspTraceError(("%s: failed to get ip address of '%s' interface: %s\n", __func__, g_Tr069PaOutboundIfName, strerror(errno)));
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            if (if_addrs != NULL)
+                freeifaddrs(if_addrs);
+
+            if (!OutboundIfName_ip_found) {
+                CcspTraceError(("%s: failed to find address of '%s' interface\n", __func__, g_Tr069PaOutboundIfName));
+                return ANSC_STATUS_FAILURE;
+            }
+
+        } else
         if(pPAMComponentName && pPAMComponentPath && pFirstUpstreamIpAddress) 
         {
             // Get FirstUpstreamIpInterfaceParameterName parameter value 

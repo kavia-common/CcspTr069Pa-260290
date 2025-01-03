@@ -47,6 +47,9 @@
     <!-- outbound interface binding, could be empty to use default route -->
     <OutboundInterface>erouter0</OutboundInterface>
 
+    <!-- outbound interface binding for bridge mode -->
+    <OutboundInterfaceBridgeMode>wan0</OutboundInterfaceBridgeMode>
+
     <!-- default ACS server address -->
     <AcsDefaultAddress></AcsDefaultAddress>
 

@@ -81,7 +81,9 @@
 #include "ansc_xml_dom_parser_status.h"
 #include "cJSON.h"
 #include "secure_wrapper.h"
+#include "sysevent/sysevent.h"
 
+extern int s_sysevent_connect (token_t *out_se_token);
 
 extern  CCSP_CWMP_CFG_INTERFACE                          ccspCwmpCfgIf;
 extern  UCHAR g_MACAddress[];
@@ -104,12 +106,15 @@ extern char* openssl_client_private_key_file;
 
 #define PSM_CMD_SYNDICATION_TR69CertLocation		"psmcli get dmsb.device.deviceinfo.X_RDKCENTRAL-COM_Syndication.TR69CertLocation"
 
-#define CCSP_TR069PA_CFG_Name_Outbound_If       "OutboundInterface"
+#define CCSP_TR069PA_CFG_Name_Outbound_If                   "OutboundInterface"
+#define CCSP_TR069PA_CFG_Name_Outbound_If_Bridge_Mode       "OutboundInterfaceBridgeMode"
 extern char* g_Tr069PaOutboundIfName;
 
 #define BOOTSTRAP_INFO_FILE                              "/nvram/bootstrap.json"
 #define CCSP_TR069PA_CFG_Name_AcsDefAddr		"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.TR69ACSConnectURL"
 extern char* g_Tr069PaAcsDefAddr;
+
+bool g_is_bridge_mode_enabled = false;
 
 #define DEVICE_PROPERTIES    "/etc/device.properties"
 
@@ -412,7 +417,33 @@ CcspTr069PaSsp_LoadCfgFile
 
 #endif
         
-        CcspTr069PaSsp_XML_GetOneItemByName(pRootNode, CCSP_TR069PA_CFG_Name_Outbound_If, &g_Tr069PaOutboundIfName);
+        token_t token;
+        int sysevent_fd = s_sysevent_connect(&token);
+        if (sysevent_fd < 0) {
+            CcspTr069PaTraceError(("%s: sysevent_connect failed!!!\n", __func__));
+            returnStatus = ANSC_STATUS_FAILURE;
+            goto EXIT;
+        } else {
+            char *entry_name = "bridge_mode";
+
+            char buf[2] = {'\0'}; /* buffer for string with single digit number */
+            if (sysevent_get(sysevent_fd, token, entry_name, buf, sizeof(buf)) == 0) {
+                 CcspTr069PaTraceInfo(("%s: bridge_mode from sysevent = '%s'\n", __func__, buf));
+
+                 int cmp_result = -1;
+                 strcmp_s(buf, sizeof(buf), "2", &cmp_result);
+                 g_is_bridge_mode_enabled = (cmp_result == 0);
+            } else {
+                CcspTr069PaTraceError(("%s: sysevent_get('%s') failed!!!\n", __func__, entry_name));
+                returnStatus = ANSC_STATUS_FAILURE;
+                goto EXIT;
+            }
+        }
+
+        if (g_is_bridge_mode_enabled)
+            CcspTr069PaSsp_XML_GetOneItemByName(pRootNode, CCSP_TR069PA_CFG_Name_Outbound_If_Bridge_Mode, &g_Tr069PaOutboundIfName);
+        else
+            CcspTr069PaSsp_XML_GetOneItemByName(pRootNode, CCSP_TR069PA_CFG_Name_Outbound_If, &g_Tr069PaOutboundIfName);
 
 	if(ANSC_STATUS_SUCCESS != CcspTr069PaSsp_JSON_GetItemByName(partnerID, CCSP_TR069PA_CFG_Name_AcsDefAddr, &g_Tr069PaAcsDefAddr)) {
 		returnStatus = ANSC_STATUS_FAILURE;
