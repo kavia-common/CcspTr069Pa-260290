@@ -936,7 +936,11 @@ CcspCwmppoGetUndeliveredTcEvents
 
             if ( psmStatus == CCSP_SUCCESS && pValue )
             {
-                bIsDownload = (BOOL)_ansc_atoi(pValue);
+                if ((strcasecmp(pValue, "true") == 0) || (strcmp(pValue, "1") == 0))
+                    bIsDownload = TRUE;
+                else
+                    bIsDownload = FALSE;
+
                 AnscFreeMemory(pValue);
             }
         }
@@ -1914,7 +1918,11 @@ ccspCwmppoLoadTransferCompleteTask
 
             if ( psmStatus == CCSP_SUCCESS && pValue )
             {
-                bIsDownload = (BOOL)_ansc_atoi(pValue);
+                if ((strcasecmp(pValue, "true") == 0) || (strcmp(pValue, "1") == 0))
+                    bIsDownload = TRUE;
+                else
+                    bIsDownload = FALSE;
+
                 AnscFreeMemory(pValue);
             }
         }
@@ -2698,7 +2706,11 @@ ccspCwmppoLoadAutonomousTransferCompleteTask
 
             if ( psmStatus == CCSP_SUCCESS && pValue )
             {
-                bIsDownload = (BOOL)_ansc_atoi(pValue);
+                if ((strcasecmp(pValue, "true") == 0) || (strcmp(pValue, "1") == 0))
+                    bIsDownload = TRUE;
+                else
+                    bIsDownload = FALSE;
+
                 AnscFreeMemory(pValue);
             }
         }
