@@ -324,21 +324,12 @@ static void drop_root()
 {
   appcaps.caps = NULL;
   appcaps.user_name = NULL;
-  bool blocklist_ret = false;
-  blocklist_ret = isBlocklisted();
-  if(blocklist_ret)
-  {
-    CcspTraceInfo(("NonRoot feature is disabled\n"));
-  }
-  else
-  {
-    CcspTraceInfo(("NonRoot feature is enabled, dropping root privileges for CcspTr069Pa process\n"));
-    init_capability();
-    drop_root_caps(&appcaps);
-    update_process_caps(&appcaps);
-    read_capability(&appcaps);
-    clear_caps(&appcaps);
-  }
+  CcspTraceInfo(("NonRoot feature is enabled, dropping root privileges for CcspTr069Pa process\n"));
+  init_capability();
+  drop_root_caps(&appcaps);
+  update_process_caps(&appcaps);
+  read_capability(&appcaps);
+  clear_caps(&appcaps);
 }
 
 static BOOL is_customer_data_model (void)
