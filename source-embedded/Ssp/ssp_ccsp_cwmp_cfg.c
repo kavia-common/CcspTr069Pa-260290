@@ -110,7 +110,7 @@ extern char* openssl_client_private_key_file;
 #define CCSP_TR069PA_CFG_Name_Outbound_If_Bridge_Mode       "OutboundInterfaceBridgeMode"
 extern char* g_Tr069PaOutboundIfName;
 
-#define BOOTSTRAP_INFO_FILE                              "/nvram/bootstrap.json"
+#define BOOTSTRAP_INFO_FILE                              "/opt/secure/bootstrap.json"
 #define CCSP_TR069PA_CFG_Name_AcsDefAddr		"Device.DeviceInfo.X_RDKCENTRAL-COM_Syndication.TR69ACSConnectURL"
 extern char* g_Tr069PaAcsDefAddr;
 
