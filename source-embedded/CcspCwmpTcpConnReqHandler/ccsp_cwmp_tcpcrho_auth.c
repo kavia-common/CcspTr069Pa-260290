@@ -2539,21 +2539,8 @@ CcspCwmpTcpcrhoGenResResponse
         (
             pMsg+AnscSizeOfString(pMsg),
             ulSize - AnscSizeOfString(pMsg),
-            "Content-Type: "
-        );
-
-    _ansc_snprintf
-        (
-            pMsg+AnscSizeOfString(pMsg),
-            ulSize - AnscSizeOfString(pMsg),
+            "Content-Type: %s\r\n",
             pMediaType
-        );
-
-    _ansc_snprintf
-        (
-            pMsg+AnscSizeOfString(pMsg),
-            ulSize - AnscSizeOfString(pMsg),
-            "\r\n"
         );
 
     /* construct Connection header */
