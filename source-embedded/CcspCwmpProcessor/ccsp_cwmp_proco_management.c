@@ -1143,6 +1143,11 @@ CcspCwmppoCheckParamAttrCache
     char*                           pCurName        = AnscCloneString(pParamName);
     char*                           pParentName     = NULL;
 
+    if(!pParamAttrCache)
+    {
+        return  CCSP_CWMP_NOTIFICATION_off;
+    }
+
     while ( pCurName )
     {
         pAtomDescriptor = (PANSC_ATOM_DESCRIPTOR)pParamAttrCache->GetAtomByName((ANSC_HANDLE)pParamAttrCache, pCurName);
